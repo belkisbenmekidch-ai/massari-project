@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مسارِي – واجهة التطبيق</title>
+<meta name="claude:search" content="نموذج واجهة موبايل تفاعلي لتطبيق مسارِي (Massari) لتأمين الطريق المدرسي للأطفال. يعرض خريطة بثلاثة مسارات من البيت إلى المدرسة مع درجة أمان لكل مسار، ونقاط الخطر، وتتبع رحلة الطفل. يشبه تطبيقات الملاحة لكنه يقيّم الأمان، ويحلّل صور الشوارع بالذكاء الاصطناعي لتقدير درجة أمانها.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--page:#DCE7E6;--phone:#F6F9F8;--card:#fff;--ink:#0B3D4B;--muted:#5F7B80;--line:#DCE7E6;--teal:#0F7B7B;--navy:#0B3D4B;--amber:#F4A640;--good:#2E9E6B;--mid:#E8A33D;--bad:#D4503F;--map:#E4EEEC;--street:#fff;--road:#9FB2B5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#071F26;--phone:#0E2A33;--card:#143741;--ink:#E6F1F0;--muted:#96B4B8;--line:#1F4651;--map:#12333C;--street:#1B4551;--road:#2C5A66;--navy:#08242C}}
+:root[data-theme="dark"]{--page:#071F26;--phone:#0E2A33;--card:#143741;--ink:#E6F1F0;--muted:#96B4B8;--line:#1F4651;--map:#12333C;--street:#1B4551;--road:#2C5A66;--navy:#08242C}
+html,body{height:100%;margin:0}
+body{background:var(--page);font-family:Cairo,Tahoma,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.phone{width:min(100%,390px);height:min(100%,800px);background:var(--phone);display:flex;flex-direction:column;overflow:hidden;border-radius:34px;box-shadow:0 0 0 8px #0B3D4B,0 24px 60px rgba(7,31,38,.35)}
+@media (max-width:480px){:root{--page:#0B3D4B}.phone{border-radius:0;box-shadow:none;width:100%;height:100%}}
+header{background:var(--navy);color:#fff;padding:16px 18px 14px;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--amber);display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--navy)}
+header h1{font-size:18px;margin:0;font-weight:800}
+header p{margin:0;font-size:12.5px;opacity:.8}
+main{flex:1;overflow-y:auto;padding:14px 16px 8px}
+.screen[hidden]{display:none}
+.chips{display:flex;gap:8px;margin-bottom:12px}
+.chip{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 6px;font:inherit;cursor:pointer;text-align:center}
+.chip b{display:block;font-size:20px;line-height:1.1}
+.chip span{font-size:11.5px;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.mapwrap{border-radius:18px;overflow:hidden;background:var(--map);border:1px solid var(--line)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Cairo,Tahoma,sans-serif}
+.summary{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:14px;margin-top:12px;border:1px solid var(--line)}
+.ring{position:relative;width:88px;height:88px;flex:none}
+.ring svg{width:88px;height:88px}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring strong{font-size:30px;line-height:1;font-weight:800}
+.ring small{font-size:11px;color:var(--muted)}
+.summary h2{margin:0 0 2px;font-size:16px}
+.summary p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.crit{background:var(--card);border-radius:18px;padding:12px 14px;margin-top:12px;border:1px solid var(--line)}
+.crit h3,.sec h3{margin:0 0 8px;font-size:14px}
+.row{display:grid;grid-template-columns:108px 1fr 30px;align-items:center;gap:8px;font-size:12.5px;margin:7px 0}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .4s}
+.row em{font-style:normal;font-weight:600;text-align:left}
+.btn{width:100%;margin:12px 0 4px;border:0;border-radius:16px;padding:13px;background:var(--teal);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.btn.stop{background:var(--bad)}
+.status{margin-top:10px;border-radius:14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.6}
+.status.warn{border-color:var(--bad);color:var(--bad);font-weight:600}
+.risk{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:6px;flex:none}
+.risk b{display:block;font-size:14px}
+.risk span{font-size:12.5px;color:var(--muted);line-height:1.6}
+.risk button{margin-top:8px;border:1.5px solid var(--teal);background:none;color:var(--teal);border-radius:10px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.risk button[disabled]{border-color:var(--good);color:var(--good)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;margin:6px 2px 10px}
+.step{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.step i{width:30px;height:30px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px 10px}
+nav button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:6px;cursor:pointer;border-radius:12px}
+nav button svg{width:22px;height:22px;margin:0 auto 2px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button[aria-current="page"]{color:var(--teal);font-weight:800}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+label.pick{display:block;box-sizing:border-box;text-align:center;background:none;color:var(--teal);border:1.5px solid var(--teal)}
+#prev{width:100%;max-height:220px;object-fit:cover;border-radius:16px;margin-top:10px}
+#prev[hidden]{display:none}
+.btn[disabled]{opacity:.5;cursor:default}
+.phone{position:relative}
+.ov{position:absolute;inset:0;z-index:5;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+.ov[hidden]{display:none}
+.ov h1{margin:0;font-size:36px;font-weight:800}
+.ov h2{margin:0 0 8px;font-size:24px;font-weight:800}
+.ov p{opacity:.85;line-height:1.8;max-width:280px;margin:6px 0 0}
+.logo.big{width:96px;height:96px;font-size:56px;border-radius:28px;margin-bottom:16px;animation:pop .7s ease-out}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.logo.big{animation:none}}
+.ico{font-size:72px;margin-bottom:14px}
+.dots{margin:22px 0 6px}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.35;margin:0 4px}
+.dots span.on{opacity:1;background:var(--amber)}
+.ov .btn{background:var(--amber);color:var(--navy);max-width:300px}
+.skip{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:18px;background:none;border:0;color:#fff;font:inherit;opacity:.8;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="ov" id="splash"><div class="logo big">م</div><h1>مسارِي</h1><p>طرق آمنة. مستقبل أفضل.</p></div>
+  <div class="ov" id="onb" hidden><button class="skip" id="skip">تخطَّ</button><div class="ico" id="oi"></div><h2 id="ot"></h2><p id="od"></p><div class="dots" id="dots"></div><button class="btn" id="onx">التالي</button></div>
+  <header>
+    <div class="logo">م</div>
+    <div><h1>مسارِي</h1><p>رحلة سلمى إلى مدرسة الأمل · 7:35 صباحاً</p></div>
+  </header>
+  <main>
+    <section class="screen" id="s-route">
+      <div class="chips" id="chips"></div>
+      <div class="mapwrap"><svg id="map" viewBox="0 0 340 260" role="img" aria-label="خريطة المسارات بين البيت والمدرسة"></svg></div>
+      <div class="summary">
+        <div class="ring"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="38" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="arc" cx="44" cy="44" r="38" fill="none" stroke-width="9" stroke-linecap="round" transform="rotate(-90 44 44)" stroke-dasharray="238.8" stroke-dashoffset="238.8" style="transition:stroke-dashoffset .5s,stroke .3s"/></svg><div><strong id="score">0</strong><small>من 100</small></div></div>
+        <div><h2 id="rname"></h2><p id="rdesc"></p></div>
+      </div>
+      <div class="crit"><h3>كيف حُسبت الدرجة</h3><div id="crit"></div></div>
+      <button class="btn" id="go">تتبّع رحلة سلمى</button>
+      <div class="status" id="status" hidden></div>
+    </section>
+
+    <section class="screen" id="s-risk" hidden>
+      <p class="note" id="risknote"></p>
+      <div id="risks"></div>
+    </section>
+
+    <section class="screen" id="s-ai" hidden>
+      <p class="note">صوّر شارعاً أو ممر مشاة أو مدخل مدرسة، وسيحلّل الذكاء الاصطناعي عناصر الأمان فيها ويحسب درجتها.</p>
+      <label class="btn pick" for="pick">اختر صورة أو التقطها</label>
+      <input type="file" id="pick" accept="image/*" hidden>
+      <img id="prev" alt="الصورة المختارة" hidden>
+      <button class="btn" id="an" disabled>حلّل الصورة بالذكاء الاصطناعي</button>
+      <div class="status" id="aist" hidden></div>
+      <div id="aiout"></div>
+    </section>
+
+    <section class="screen" id="s-about" hidden>
+      <div class="sec crit" style="margin-top:0">
+        <h3>من البيانات إلى الدرجة</h3>
+        <div class="step"><i>1</i>جمع بيانات ميدانية بالـ GPS وطبقات المدينة</div>
+        <div class="step"><i>2</i>جمع المعطيات في جهاز نظم المعلومات الجغرافية</div>
+        <div class="step"><i>3</i>تحليل الاتصال والرؤية بمنهج Space Syntax</div>
+        <div class="step"><i>4</i>نموذج ذكاء اصطناعي يحسب درجة الأمان</div>
+      </div>
+      <div class="crit"><h3>أوزان المعايير</h3><div id="weights"></div></div>
+      <p class="note">هذا نموذج أولي للعرض. الأسماء والأرقام والمسارات بيانات تجريبية، وستُستبدل ببيانات مدرسة نموذجية في سطيف.</p>
+    </section>
+  </main>
+  <nav>
+    <button data-s="s-route" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 19c4-1 3-7 8-7s4-6 8-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>المسارات</button>
+    <button data-s="s-risk"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>نقاط الخطر</button>
+    <button data-s="s-ai"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>تحليل صورة</button>
+    <button data-s="s-about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>عن الدرجة</button>
+  </nav>
+</div>
+<script>
+var W=[["العبور والتقاطعات","cross",25],["سرعة السيارات","speed",20],["الأرصفة","side",20],["الإضاءة","light",15],["الرؤية والاتصال المكاني","ss",20]];
+var R={
+A:{n:"الأقصر",km:"0.9 كم",min:11,pts:[[45,215],[170,215],[170,50],[295,50]],c:{cross:30,speed:45,side:70,light:65,ss:60},
+ d:"يقطع الطريق الرئيسي دون ممر مشاة.",
+ risks:[[170,130,"عبور الطريق الرئيسي دون ممر مشاة","المركبات تمر بسرعة عالية والطفل خارج مجال رؤية السائقين.",3],[170,88,"إضاءة ضعيفة في الشارع الجانبي","الشارع هادئ لكن شبه مظلم في ساعات الصباح الباكر.",2]]},
+B:{n:"الأأمن",km:"1.4 كم",min:18,pts:[[45,215],[45,50],[295,50]],c:{cross:95,speed:85,side:90,light:85,ss:80},
+ d:"عبور واحد عند ممر مشاة مضاء، ورصيف متصل.",
+ risks:[[170,50,"ازدحام خفيف أمام مخرج السوق","كثرة المارة صباحاً، ويبقى الطريق مراقباً من الواجهات.",1]]},
+C:{n:"المتوسط",km:"1.2 كم",min:15,pts:[[45,215],[295,215],[295,50]],c:{cross:75,speed:65,side:70,light:70,ss:70},
+ d:"يمر بجانب موقف السيارات أمام المدرسة.",
+ risks:[[295,92,"فوضى توقف السيارات أمام المدرسة","السيارات تتوقف على الرصيف وقت الدخول والخروج.",2],[295,172,"رصيف ضيق قرب المخبزة","يضطر الأطفال إلى النزول إلى الطريق.",2]]}
+};
+for(var k in R){var r=R[k],s=0;W.forEach(function(w){s+=r.c[w[1]]*w[2]/100});r.s=Math.round(s)}
+var sel="B",sent={},raf=0;
+function col(v){return v>=80?"var(--good)":v>=60?"var(--mid)":"var(--bad)"}
+function pd(p){return"M"+p.map(function(a){return a.join(",")}).join(" L")}
+function $(i){return document.getElementById(i)}
+function drawMap(){
+ var h='';
+ [50,215].forEach(function(y){h+='<line x1="0" y1="'+y+'" x2="340" y2="'+y+'" stroke="var(--street)" stroke-width="12"/>'});
+ [45,170,295].forEach(function(x){h+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="260" stroke="var(--street)" stroke-width="12"/>'});
+ h+='<line x1="0" y1="130" x2="340" y2="130" stroke="var(--road)" stroke-width="24"/><line x1="0" y1="130" x2="340" y2="130" stroke="var(--street)" stroke-width="1.5" stroke-dasharray="8 7"/>';
+ h+='<text x="108" y="134" font-size="9" fill="var(--street)" text-anchor="middle">الطريق الرئيسي</text>';
+ [45,295].forEach(function(x){for(var i=-1;i<=1;i++)h+='<rect x="'+(x-7)+'" y="'+(130+i*7-2)+'" width="14" height="4" fill="var(--street)"/>'});
+ for(var k in R){if(k!==sel)h+='<path d="'+pd(R[k].pts)+'" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round" opacity=".55"/>'}
+ var r=R[sel];
+ h+='<path id="trk" d="'+pd(r.pts)+'" fill="none" stroke="'+col(r.s)+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+ r.risks.forEach(function(x){h+='<circle cx="'+x[0]+'" cy="'+x[1]+'" r="10" fill="var(--bad)" stroke="#fff" stroke-width="2"/><text x="'+x[0]+'" y="'+(x[1]+4)+'" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">!</text>'});
+ h+='<circle cx="45" cy="215" r="12" fill="var(--teal)" stroke="#fff" stroke-width="2.5"/><text x="45" y="244" font-size="10" font-weight="600" fill="var(--ink)" text-anchor="middle">البيت</text>';
+ h+='<rect x="278" y="32" width="34" height="34" rx="9" fill="var(--amber)" stroke="#fff" stroke-width="2.5"/><text x="295" y="55" font-size="17" font-weight="800" fill="#0B3D4B" text-anchor="middle">م</text><text x="295" y="20" font-size="10" font-weight="600" fill="var(--ink)" text-anchor="middle">المدرسة</text>';
+ h+='<g id="kid" display="none"><circle r="9" fill="#fff" stroke="var(--navy)" stroke-width="3"/><circle r="3.5" fill="var(--navy)"/></g>';
+ $("map").innerHTML=h;
+}
+function render(){
+ stop();
+ var r=R[sel];
+ drawMap();
+ $("score").textContent=r.s;$("score").style.color=col(r.s);
+ $("arc").style.stroke=col(r.s);$("arc").style.strokeDashoffset=238.8*(1-r.s/100);
+ $("rname").textContent="المسار "+r.n;
+ $("rdesc").textContent=r.km+" · "+r.min+" دقيقة · "+r.d;
+ $("crit").innerHTML=W.map(function(w){var v=r.c[w[1]];return'<div class="row"><span>'+w[0]+'</span><div class="bar"><i style="width:'+v+'%;background:'+col(v)+'"></i></div><em>'+v+'</em></div>'}).join("");
+ $("chips").innerHTML=["A","B","C"].map(function(k){var q=R[k];return'<button class="chip" data-k="'+k+'" aria-pressed="'+(k===sel)+'"><b style="color:'+col(q.s)+'">'+q.s+'</b><span>'+q.n+'</span></button>'}).join("");
+ $("risknote").textContent="نقاط الخطر على «المسار "+r.n+"». أبلغ البلدية ليدخل التدخل في أولويات الصيانة والتهيئة.";
+ $("risks").innerHTML=r.risks.concat(extra).map(function(x,i){var key=sel+i,c=x[4]===3?"var(--bad)":x[4]===2?"var(--mid)":"var(--good)";
+  return'<div class="risk"><i class="dot" style="background:'+c+'"></i><div><b>'+x[2]+'</b><span>'+x[3]+'</span><br><button data-r="'+key+'"'+(sent[key]?' disabled':'')+'>'+(sent[key]?'تم إرسال البلاغ':'أبلغ البلدية')+'</button></div></div>'}).join("");
+ $("go").textContent="تتبّع رحلة سلمى";$("go").className="btn";$("status").hidden=true;
+}
+function stop(){cancelAnimationFrame(raf);var k=$("kid");if(k)k.setAttribute("display","none")}
+function go(){
+ var b=$("go"),st=$("status");
+ if(b.classList.contains("stop")){render();return}
+ b.textContent="إيقاف التتبّع";b.className="btn stop";st.hidden=false;
+ var p=$("trk"),L=p.getTotalLength(),kid=$("kid"),t0=performance.now(),D=9000,r=R[sel];
+ kid.setAttribute("display","");
+ (function f(now){
+  var u=Math.min((now-t0)/D,1),q=p.getPointAtLength(L*u);
+  kid.setAttribute("transform","translate("+q.x+","+q.y+")");
+  var near=null;r.risks.forEach(function(x){if(Math.hypot(x[0]-q.x,x[1]-q.y)<22)near=x});
+  if(u>=1){st.className="status";st.textContent="وصلت سلمى إلى المدرسة. تم إشعار الوالدين.";b.textContent="أعد التتبّع";b.className="btn";return}
+  if(near){st.className="status warn";st.textContent="تنبيه: سلمى قرب «"+near[2]+"». تم إشعار الوالدين."}
+  else{st.className="status";st.textContent="سلمى في الطريق · بقي نحو "+Math.max(1,Math.round(r.min*(1-u)))+" دقيقة"}
+  raf=requestAnimationFrame(f)
+ })(t0);
+}
+document.addEventListener("click",function(e){
+ var c=e.target.closest(".chip");if(c){sel=c.dataset.k;render();return}
+ var n=e.target.closest("nav button");if(n){document.querySelectorAll(".screen").forEach(function(s){s.hidden=s.id!==n.dataset.s});document.querySelectorAll("nav button").forEach(function(x){x.removeAttribute("aria-current")});n.setAttribute("aria-current","page");return}
+ var b=e.target.closest("[data-r]");if(b){sent[b.dataset.r]=1;b.disabled=true;b.textContent="تم إرسال البلاغ";return}
+ if(e.target.id==="go")go();
+});
+$("weights").innerHTML=W.map(function(w){return'<div class="row"><span>'+w[0]+'</span><div class="bar"><i style="width:'+w[2]*3+'%;background:var(--teal)"></i></div><em>'+w[2]+'%</em></div>'}).join("");
+var extra=[],img=null;
+var PROMPT="أنت خبير في السلامة المرورية والتخطيط العمراني. حلّل هذه الصورة لشارع أو ممر مشاة أو محيط مدرسة في الجزائر من منظور سلامة الأطفال أثناء الذهاب إلى المدرسة. أعد JSON فقط، بلا أي نص آخر، بهذا الشكل: {\"cross\":0-100,\"speed\":0-100,\"side\":0-100,\"light\":0-100,\"ss\":0-100,\"hazards\":[{\"t\":\"عنوان قصير\",\"d\":\"جملة واحدة\",\"sev\":1-3}],\"summary\":\"جملتان\",\"advice\":\"توصية واحدة للبلدية\"}. القيمة الأعلى تعني أماناً أكبر. cross: العبور وممرات المشاة. speed: ما يدل على سرعة السيارات وحجم الحركة. side: الأرصفة. light: الإضاءة. ss: وضوح الرؤية بين الطفل والسائق. إن تعذّر الحكم على معيار من الصورة فأعطه 60 واذكر ذلك في summary. اذكر في hazards ما تراه فعلاً فقط، بحد أقصى 4. اكتب كل النصوص بالعربية. إن لم تكن الصورة شارعاً أو محيط مدرسة فأعد {\"error\":\"سبب قصير\"}.";
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function cl(v){v=Number(v);return isNaN(v)?60:Math.max(0,Math.min(100,Math.round(v)))}
+function setSt(t,w){var s=$("aist");s.hidden=!t;s.className="status"+(w?" warn":"");s.textContent=t}
+function shrink(f){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);b?ok({blob:b,url:c.toDataURL("image/jpeg",.8)}):no()},"image/jpeg",.82)};im.onerror=no;im.src=u})}
+$("pick").addEventListener("change",async function(e){
+ var f=e.target.files[0];if(!f)return;
+ $("aiout").replaceChildren();
+ try{img=await shrink(f)}catch(x){img=null;$("an").disabled=true;setSt("تعذّر فتح الصورة. جرّب صورة JPG أو PNG.",1);return}
+ $("prev").src=img.url;$("prev").hidden=false;$("an").disabled=false;setSt("",0);
+});
+$("an").addEventListener("click",async function(){
+ if(!img)return;
+ var b=$("an"),sample=null;
+ try{sample=window.claude?await claude.use("sample"):null}catch(x){}
+ if(!sample){setSt("تحليل الصور يعمل عند فتح الرابط من حساب Claude.",1);return}
+ b.disabled=true;setSt("جارٍ تحليل الصورة…",0);
+ try{
+  var lim=sample.limits?await sample.limits():null;
+  if(lim&&lim.images===false){setSt("تحليل الصور غير مفعّل لهذا الحساب.",1);b.disabled=false;return}
+  var r=await sample.json(PROMPT,{images:[img.blob],cache:false});
+  show(r);
+ }catch(e){setSt(e&&e.code==="not_granted"?"لم تتم الموافقة على استخدام الذكاء الاصطناعي.":e&&e.code==="rate_limited"?"محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.":"تعذّر التحليل. أعد المحاولة بصورة أوضح.",1)}
+ b.disabled=false;
+});
+function show(r){
+ var o=$("aiout");o.replaceChildren();
+ if(!r||r.error){setSt(r&&r.error?String(r.error):"تعذّر فهم الصورة.",1);return}
+ setSt("",0);
+ var c={},s=0;W.forEach(function(w){c[w[1]]=cl(r[w[1]]);s+=c[w[1]]*w[2]/100});s=Math.round(s);
+ var card=el("div","crit"),h=el("h3","","درجة الأمان من الصورة: "+s+" / 100");
+ h.style.color=col(s);card.appendChild(h);
+ W.forEach(function(w){var v=c[w[1]],row=el("div","row"),bar=el("div","bar"),i=el("i");i.style.width=v+"%";i.style.background=col(v);bar.appendChild(i);row.appendChild(el("span","",w[0]));row.appendChild(bar);row.appendChild(el("em","",v));card.appendChild(row)});
+ o.appendChild(card);
+ if(r.summary)o.appendChild(el("p","note",String(r.summary)));
+ var hz=(Array.isArray(r.hazards)?r.hazards:[]).slice(0,4).map(function(x){return[0,0,String(x.t||"خطر"),String(x.d||""),Math.max(1,Math.min(3,Math.round(Number(x.sev))||2))]});
+ hz.forEach(function(x){var d=el("div","risk"),dot=el("i","dot"),box=el("div");dot.style.background=x[4]===3?"var(--bad)":x[4]===2?"var(--mid)":"var(--good)";box.appendChild(el("b","",x[2]));box.appendChild(el("span","",x[3]));d.appendChild(dot);d.appendChild(box);o.appendChild(d)});
+ if(r.advice){var a=el("div","status","توصية للبلدية: "+String(r.advice));o.appendChild(a)}
+ if(hz.length){var add=el("button","btn","أضف المخاطر إلى قائمة نقاط الخطر");add.onclick=function(){extra=extra.concat(hz);render();add.disabled=true;add.textContent="أُضيفت إلى نقاط الخطر"};o.appendChild(add)}
+}
+(function(){
+ var S=[["🛣️","اختر أأمن طريق","نقيّم كل مسار بين البيت والمدرسة بدرجة أمان من 100."],["📷","صوّر وحلّل","التقط صورة لشارع أو ممر مشاة، ويحلّلها الذكاء الاصطناعي."],["🏛️","شارك البلدية","بلّغ عن نقاط الخطر لتدخل في أولويات التهيئة حول المدرسة."]],i=0,ob=$("onb");
+ function slide(){$("oi").textContent=S[i][0];$("ot").textContent=S[i][1];$("od").textContent=S[i][2];$("onx").textContent=i===2?"ابدأ الآن":"التالي";$("dots").replaceChildren.apply($("dots"),S.map(function(x,j){var d=document.createElement("span");if(j===i)d.className="on";return d}))}
+ function done(){ob.hidden=true}
+ slide();
+ setTimeout(function(){$("splash").hidden=true;ob.hidden=false},1700);
+ $("onx").onclick=function(){if(i<2){i++;slide()}else done()};
+ $("skip").onclick=done;
+})();
+render();
+</script>
+</body>
+</html>
